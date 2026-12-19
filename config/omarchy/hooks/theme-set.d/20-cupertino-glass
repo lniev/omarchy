@@ -1,0 +1,55 @@
+#!/bin/bash
+# Scope GTK's backdrop-filter blur and Ghostty's custom glass CSS to the
+# cupertino-glass theme. Omarchy's theme-set-glass helper only does this while
+# the global Glassy windows toggle is on; this theme carries its own glass, so
+# keep these app-side requests in step with the active theme instead.
+
+set -u
+
+THEME="${1:-}"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
+CURRENT_THEME="$STATE/omarchy/current/theme"
+OMARCHY="${OMARCHY_PATH:-/usr/share/omarchy}"
+GTK_CSS="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/gtk.css"
+
+regex() {
+  sed 's/[][\\.*^$/]/\\&/g' <<<"$1"
+}
+
+remove_block() {
+  local file="$1" open="$2" close="$3" begin end added_newline=false
+  [[ -f "$file" ]] || return 0
+  grep -qF "$open omarchy-glass begin" "$file" || return 0
+  begin=$(regex "$open omarchy-glass begin")
+  end=$(regex "$open omarchy-glass end$close")
+  grep -qxF "$open omarchy-glass begin after a line without a newline$close" "$file" && added_newline=true
+  sed --follow-symlinks -i "/^$begin/,/^$end\$/d" "$file" || return 1
+  if [[ $added_newline == "true" && -s "$file" && -z $(tail -c 1 "$file") ]]; then
+    truncate -s -1 "$file"
+  fi
+}
+
+append_block() {
+  local file="$1" open="$2" close="$3" lines="$4"
+  if [[ -s "$file" && -n $(tail -c 1 "$file") ]]; then
+    printf '\n%s\n%s\n%s\n' "$open omarchy-glass begin after a line without a newline$close" "$lines" "$open omarchy-glass end$close" >>"$file"
+  else
+    printf '%s\n%s\n%s\n' "$open omarchy-glass begin$close" "$lines" "$open omarchy-glass end$close" >>"$file"
+  fi
+}
+
+if [[ "$THEME" == "cupertino-glass" ]]; then
+  mkdir -p "${GTK_CSS%/*}"
+  remove_block "$GTK_CSS" "/*" " */"
+  append_block "$GTK_CSS" "/*" " */" "@import url(\"file://$OMARCHY/default/gtk/glass.css\");"
+
+  ghostty="$CURRENT_THEME/ghostty.conf"
+  if [[ -f "$ghostty" ]]; then
+    remove_block "$ghostty" "#" ""
+    append_block "$ghostty" "#" "" "gtk-custom-css = $OMARCHY/default/gtk/glass.css"
+  fi
+else
+  remove_block "$GTK_CSS" "/*" " */"
+  ghostty="$CURRENT_THEME/ghostty.conf"
+  [[ -f "$ghostty" ]] && remove_block "$ghostty" "#" ""
+fi

@@ -1,0 +1,26 @@
+# Omarchy environment (OMARCHY_PATH + PATH), needed even for non-interactive shells
+[[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
+
+# Synapse replaces Omarchy's idle screensaver. Remove this function to go back
+# to the built-in one. The compat argument carries the built-in binary's path
+# so Omarchy's existing pkill (on wake and on lock) stops Synapse too.
+omarchy-launch-screensaver() {
+  if [[ $# -eq 0 && ! -f "$HOME/.local/state/omarchy/toggles/screensaver-off" && -x "$HOME/.local/bin/synapse" ]]; then
+    exec "$HOME/.local/bin/synapse" --screensaver "--compat=/usr/lib/omarchy-screensaver/omarchy-screensaver"
+  elif [[ $# -eq 1 && ( "$1" == "force" || "$1" == "--force" ) && -x "$HOME/.local/bin/synapse" ]]; then
+    exec "$HOME/.local/bin/synapse" --screensaver "--compat=/usr/lib/omarchy-screensaver/omarchy-screensaver"
+  fi
+  command /usr/bin/omarchy-launch-screensaver "$@"
+}
+
+# If not running interactively, don't do anything else (leave this above the rc source)
+[[ $- != *i* ]] && return
+
+# All the default Omarchy aliases and functions
+# (don't mess with these directly, just overwrite them here!)
+source "$OMARCHY_PATH/default/bash/rc"
+
+# Add your own exports, aliases, and functions here.
+#
+# Make an alias for invoking commands you use constantly
+# alias p='python'
