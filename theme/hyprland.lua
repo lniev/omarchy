@@ -99,6 +99,7 @@ local glass_apps = {
   "^clash-verge$",
   "^clash-verge-rev$",
   "^io\\.github\\.clash-verge-rev\\.clash-verge-rev$",
+  "^kimi-code$",
 }
 for _, class in ipairs(glass_apps) do
   o.window(class, { opacity = "0.82 override 0.82 override 1.0 override", tag = "+cupertino-glass" })
