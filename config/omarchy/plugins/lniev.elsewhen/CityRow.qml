@@ -61,10 +61,16 @@ Rectangle {
   readonly property color rowFill: Model.mix(Commons.Color.popups.background, foreground,
     picked ? dayFill + hoverLift : rowHover.hovered ? phaseFill + hoverLift : phaseFill)
   // Follow a translucent popup surface (themes like cupertino-glass) so the
-  // city cards are glassy too; opaque themes keep their solid cards.
-  readonly property real rowAlpha: Commons.Color.popups.background.a < 0.999
-    ? Math.min(Commons.Color.popups.background.a * 0.6, 0.32) : 1.0
+  // city cards are subtle glass outlines instead of solid slabs; opaque
+  // themes keep their solid cards.
+  readonly property bool glassy: Commons.Color.popups.background.a < 0.999
+  readonly property real rowAlpha: glassy
+    ? (lit ? Math.min(Commons.Color.popups.background.a * 0.45, 0.24)
+           : Math.min(Commons.Color.popups.background.a * 0.22, 0.12))
+    : 1.0
   color: Qt.rgba(rowFill.r, rowFill.g, rowFill.b, rowAlpha)
+  border.width: glassy ? 1 : 0
+  border.color: Util.alpha(foreground, lit ? 0.18 : 0.07)
 
   // Transforms leave the Column's layout alone: the knock that clears the
   // globe's way, then the drag offset.
