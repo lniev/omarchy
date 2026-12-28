@@ -39,7 +39,7 @@
               "zone": "Asia/Dubai"
             }
           ],
-          "id": "omarchy.elsewhen"
+          "id": "lniev.elsewhen"
         },
         {
           "id": "omarchy.weather"
@@ -61,7 +61,8 @@
           "hidden": [],
           "id": "omarchy.tray",
           "pinned": [
-            "clash-verge-rev-tray"
+            "clash-verge-rev-tray",
+            "sshare"
           ]
         },
         {
