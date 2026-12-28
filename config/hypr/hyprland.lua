@@ -70,3 +70,43 @@ if cupertino_theme_active() and not o.software_rendering_defaults() and not omar
     },
   })
 end
+
+-- Cupertino Glass only: keep the window opacity rules effective after reloads
+-- (toggles and workspace modes load after the theme file).
+if cupertino_theme_active() then
+  o.window(
+    "(Alacritty|kitty|com\\.mitchellh\\.ghostty|foot|org\\.codeberg\\.dnkl\\.foot|wezterm|org\\.omarchy\\.btop|org\\.omarchy\\.terminal|org\\.omarchy\\.bash|TUI\\..*)",
+    { opacity = "0.82 override 0.82 override 1.0 override" }
+  )
+  local glass_apps = {
+    "^org\\.omarchy\\.agent$",
+    "^folio$",
+    "^orca-ide$",
+    "^dev\\.zed\\.Zed$",
+    "^cc-switch$",
+    "^dockman$",
+    "^plain$",
+    "^clash-verge$",
+    "^clash-verge-rev$",
+    "^io\\.github\\.clash-verge-rev\\.clash-verge-rev$",
+    "^kimi-code$",
+  }
+  for _, class in ipairs(glass_apps) do
+    o.window(class, { opacity = "0.82 override 0.82 override 1.0 override", tag = "+cupertino-glass" })
+  end
+  o.window({ tag = "cupertino-glass" }, { opacity = "0.82 override 0.82 override 1.0 override" })
+
+  -- Re-evaluate the rules on already-open windows after a config reload; the
+  -- Lua rule handles call ruleEngine()->updateAllRules() through set_enabled.
+  local reapply = hl.window_rule({
+    name = "cupertino-glass-reapply",
+    match = { class = "^cupertino-glass-reapply$" },
+    opacity = "1.0",
+  })
+  reapply:set_enabled(true)
+  hl.on("config.reloaded", function()
+    hl.timer(function()
+      if reapply then reapply:set_enabled(true) end
+    end, { type = "oneshot", timeout = 300 })
+  end)
+end
